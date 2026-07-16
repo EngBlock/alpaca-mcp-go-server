@@ -83,6 +83,7 @@ const usage = `Usage: alpaca-mcp-server [serve] [options]
 
 Options:
   --transport stdio|streamable-http  Transport protocol (default: stdio)
+  --profile stock|crypto|options|all Tool profile (default: stock)
   --host HOST                       HTTP bind host (default: 127.0.0.1)
   --port PORT                       HTTP bind port (default: $PORT or 8000)
   --tls-cert PATH                   TLS certificate for remote HTTP

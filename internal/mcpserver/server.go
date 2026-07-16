@@ -6,7 +6,9 @@ import (
 	"github.com/nathanbeddoewebdev/alpaca-mcp-go-server/internal/alpacaapi"
 )
 
-const Version = "0.1.0"
+const Version = "0.2.0"
+
+const DefaultProfile = alpacaapi.DefaultProfile
 
 type Config = alpacaapi.Config
 

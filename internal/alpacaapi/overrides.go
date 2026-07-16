@@ -1,91 +1,12 @@
 package alpacaapi
 
 import (
-	"context"
 	"fmt"
 	"regexp"
 	"strings"
-	"time"
-
-	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 var timeframePattern = regexp.MustCompile(`(?i)^(\d+)(min|hour|day|week|month)$`)
-
-func (api *API) registerMarketDataOverrides(server *mcp.Server) error {
-	overrides := []struct {
-		name    string
-		toolset string
-		path    string
-		bars    bool
-		stock   bool
-	}{
-		{"get_stock_bars", "stock-data", "/v2/stocks/bars", true, true},
-		{"get_stock_quotes", "stock-data", "/v2/stocks/quotes", false, true},
-		{"get_stock_trades", "stock-data", "/v2/stocks/trades", false, true},
-		{"get_crypto_bars", "crypto-data", "/v1beta3/crypto/us/bars", true, false},
-		{"get_crypto_quotes", "crypto-data", "/v1beta3/crypto/us/quotes", false, false},
-		{"get_crypto_trades", "crypto-data", "/v1beta3/crypto/us/trades", false, false},
-	}
-	for _, override := range overrides {
-		if !api.enabled(override.toolset) {
-			continue
-		}
-		tool, err := decodeTool(override.name)
-		if err != nil {
-			return err
-		}
-		item := override
-		mcp.AddTool(server, tool, func(ctx context.Context, _ *mcp.CallToolRequest, input map[string]any) (*mcp.CallToolResult, any, error) {
-			args := marketDataDefaults(item.name, input)
-			if start, present := args["start"]; !present || start == nil || start == "" {
-				days := intValue(args["days"])
-				hours := intValue(args["hours"])
-				minutes := intValue(args["minutes"])
-				if days != 0 || hours != 0 || minutes != 0 {
-					args["start"] = api.now().UTC().Add(-time.Duration(days)*24*time.Hour - time.Duration(hours)*time.Hour - time.Duration(minutes)*time.Minute).Format("2006-01-02T15:04:05Z")
-				}
-			}
-			delete(args, "days")
-			delete(args, "hours")
-			delete(args, "minutes")
-			if item.bars {
-				args["timeframe"] = normalizeTimeframe(fmt.Sprint(args["timeframe"]))
-			}
-			parameters := make([]parameter, 0, len(args))
-			for name := range args {
-				parameters = append(parameters, parameter{Name: name, Location: "query", Explode: true})
-			}
-			result := api.execute(ctx, operation{ToolName: item.name, Spec: "market-data", Method: "GET", Path: item.path, Parameters: parameters}, args, false)
-			return nil, envelope(item.name, "api_structured", result.Payload), nil
-		})
-	}
-	return nil
-}
-
-func (api *API) registerOrderOverrides(server *mcp.Server) error {
-	if !api.enabled("trading") {
-		return nil
-	}
-	for _, name := range []string{"place_stock_order", "place_crypto_order", "place_option_order"} {
-		tool, err := decodeTool(name)
-		if err != nil {
-			return err
-		}
-		toolName := name
-		mcp.AddTool(server, tool, func(ctx context.Context, _ *mcp.CallToolRequest, input map[string]any) (*mcp.CallToolResult, any, error) {
-			body, validationError := orderBody(toolName, input)
-			var payload any
-			if validationError != nil {
-				payload = errorPayload(validationError.Error())
-			} else {
-				payload = api.execute(ctx, operation{ToolName: toolName, Spec: "trading", Method: "POST", Path: "/v2/orders", HasJSONBody: true}, body, true).Payload
-			}
-			return nil, envelope(toolName, "api_structured", payload), nil
-		})
-	}
-	return nil
-}
 
 func marketDataDefaults(name string, input map[string]any) map[string]any {
 	args := cloneMap(input)

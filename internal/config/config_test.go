@@ -16,7 +16,7 @@ func TestParseUsesSafeDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Transport != "stdio" || !got.Server.Paper || got.Host != "127.0.0.1" || got.Port != 8000 {
+	if got.Transport != "stdio" || got.Profile != "stock" || got.Server.Profile != "stock" || !got.Server.Paper || got.Host != "127.0.0.1" || got.Port != 8000 {
 		t.Fatalf("unexpected defaults: %#v", got)
 	}
 }
@@ -85,6 +85,29 @@ func TestParseToolsets(t *testing.T) {
 	}
 	if len(got.Server.Toolsets) != 2 || got.Server.Toolsets[0] != "account" || got.Server.Toolsets[1] != "stock-data" {
 		t.Fatalf("toolsets = %#v", got.Server.Toolsets)
+	}
+}
+
+func TestParseRejectsProfileWithExplicitToolsets(t *testing.T) {
+	t.Parallel()
+
+	_, err := config.Parse(nil, env(map[string]string{
+		"ALPACA_API_KEY": "key", "ALPACA_SECRET_KEY": "secret",
+		"ALPACA_PROFILE": "all", "ALPACA_TOOLSETS": "stock-data",
+	}))
+	if err == nil {
+		t.Fatal("expected profile and toolsets conflict")
+	}
+}
+
+func TestParseRejectsUnknownProfile(t *testing.T) {
+	t.Parallel()
+
+	_, err := config.Parse(nil, env(map[string]string{
+		"ALPACA_API_KEY": "key", "ALPACA_SECRET_KEY": "secret", "ALPACA_PROFILE": "stocks-only-ish",
+	}))
+	if err == nil {
+		t.Fatal("expected unknown profile to fail")
 	}
 }
 

@@ -20,6 +20,7 @@ func TestServerListsReferenceTools(t *testing.T) {
 		APIKey:    "test-key",
 		SecretKey: "test-secret",
 		Paper:     true,
+		Profile:   "all",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -83,7 +84,7 @@ func TestToolsetsDoNotLeakHistoricalTools(t *testing.T) {
 func TestServerToolSchemasMatchReference(t *testing.T) {
 	t.Parallel()
 
-	server, err := mcpserver.New(mcpserver.Config{APIKey: "test-key", SecretKey: "test-secret", Paper: true})
+	server, err := mcpserver.New(mcpserver.Config{APIKey: "test-key", SecretKey: "test-secret", Paper: true, Profile: "all"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,6 +119,99 @@ func TestServerToolSchemasMatchReference(t *testing.T) {
 		if !reflect.DeepEqual(actual[name], contractFields(tool)) {
 			t.Errorf("tool contract differs for %s\ngot:  %#v\nwant: %#v", name, actual[name], contractFields(tool))
 		}
+	}
+}
+
+func TestDefaultProfileIsStockFocused(t *testing.T) {
+	t.Parallel()
+
+	server, err := mcpserver.New(mcpserver.Config{APIKey: "test-key", SecretKey: "test-secret", Paper: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for tool, err := range connectClient(t, server).Tools(context.Background(), nil) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		names = append(names, tool.Name)
+	}
+	for _, required := range []string{"get_stock_bars", "place_stock_order", "get_account_info"} {
+		if !slices.Contains(names, required) {
+			t.Errorf("stock profile is missing %s", required)
+		}
+	}
+	for _, excluded := range []string{"get_crypto_bars", "place_crypto_order", "get_option_chain", "place_option_order", "get_option_contract"} {
+		if slices.Contains(names, excluded) {
+			t.Errorf("stock profile exposed %s", excluded)
+		}
+	}
+}
+
+func TestProfilesSelectAssetFamilies(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		profile  string
+		included []string
+		excluded []string
+	}{
+		{profile: "crypto", included: []string{"get_crypto_bars", "place_crypto_order", "get_market_movers"}, excluded: []string{"get_stock_bars", "place_stock_order", "get_option_chain"}},
+		{profile: "options", included: []string{"get_option_chain", "place_option_order", "get_stock_bars"}, excluded: []string{"get_crypto_bars", "place_crypto_order"}},
+	}
+	for _, test := range tests {
+		t.Run(test.profile, func(t *testing.T) {
+			server, err := mcpserver.New(mcpserver.Config{APIKey: "test-key", SecretKey: "test-secret", Paper: true, Profile: test.profile})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var names []string
+			for tool, err := range connectClient(t, server).Tools(context.Background(), nil) {
+				if err != nil {
+					t.Fatal(err)
+				}
+				names = append(names, tool.Name)
+			}
+			for _, name := range test.included {
+				if !slices.Contains(names, name) {
+					t.Errorf("%s profile is missing %s", test.profile, name)
+				}
+			}
+			for _, name := range test.excluded {
+				if slices.Contains(names, name) {
+					t.Errorf("%s profile exposed %s", test.profile, name)
+				}
+			}
+		})
+	}
+}
+
+func TestProfilesConstrainMarketMoversSchema(t *testing.T) {
+	t.Parallel()
+
+	for profile, expected := range map[string]string{"stock": "stocks", "crypto": "crypto", "options": "stocks"} {
+		t.Run(profile, func(t *testing.T) {
+			server, err := mcpserver.New(mcpserver.Config{APIKey: "test-key", SecretKey: "test-secret", Paper: true, Profile: profile})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for tool, err := range connectClient(t, server).Tools(context.Background(), nil) {
+				if err != nil {
+					t.Fatal(err)
+				}
+				if tool.Name != "get_market_movers" {
+					continue
+				}
+				schema := tool.InputSchema.(map[string]any)
+				properties := schema["properties"].(map[string]any)
+				values := properties["market_type"].(map[string]any)["enum"].([]any)
+				if len(values) != 1 || values[0] != expected {
+					t.Fatalf("market_type enum = %#v, want %q", values, expected)
+				}
+				return
+			}
+			t.Fatal("get_market_movers was not registered")
+		})
 	}
 }
 

@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/alpacahq/alpaca-trade-api-go/v3/alpaca"
+	"github.com/alpacahq/alpaca-trade-api-go/v3/marketdata"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -26,6 +28,7 @@ type Config struct {
 	APIKey            string
 	SecretKey         string
 	Paper             bool
+	Profile           string
 	Toolsets          []string
 	TradingBaseURL    string
 	MarketDataBaseURL string
@@ -39,8 +42,13 @@ type API struct {
 	tradingBaseURL    string
 	marketDataBaseURL string
 	httpClient        *http.Client
+	tradingClient     *alpaca.Client
+	marketDataClient  *marketdata.Client
 	now               func() time.Time
 	toolsets          map[string]bool
+	assetFamilies     map[string]bool
+	explicitToolsets  bool
+	profile           string
 }
 
 type executionResult struct {
@@ -51,6 +59,9 @@ type executionResult struct {
 func New(config Config) (*API, error) {
 	if config.APIKey == "" || config.SecretKey == "" {
 		return nil, errors.New("ALPACA_API_KEY and ALPACA_SECRET_KEY must be set")
+	}
+	if err := validateCatalog(); err != nil {
+		return nil, err
 	}
 	tradingBaseURL := config.TradingBaseURL
 	if tradingBaseURL == "" {
@@ -70,23 +81,27 @@ func New(config Config) (*API, error) {
 		}
 	}
 
-	active := make(map[string]bool)
-	for _, toolset := range config.Toolsets {
-		if !knownToolsets[toolset] {
-			return nil, fmt.Errorf("unknown toolset %q", toolset)
-		}
-		active[toolset] = true
+	active, families, explicitToolsets, err := resolveToolSelection(config.Profile, config.Toolsets)
+	if err != nil {
+		return nil, err
 	}
 	baseClient := config.HTTPClient
 	if baseClient == nil {
 		baseClient = &http.Client{Timeout: 30 * time.Second}
 	}
 	client := *baseClient
+	if client.Timeout == 0 || client.Timeout > 30*time.Second {
+		client.Timeout = 30 * time.Second
+	}
 	previousRedirectPolicy := client.CheckRedirect
 	client.CheckRedirect = sameOriginRedirects(previousRedirectPolicy)
 	now := config.Now
 	if now == nil {
 		now = time.Now
+	}
+	profile := config.Profile
+	if profile == "" && !explicitToolsets {
+		profile = DefaultProfile
 	}
 	return &API{
 		apiKey:            config.APIKey,
@@ -94,38 +109,58 @@ func New(config Config) (*API, error) {
 		tradingBaseURL:    strings.TrimRight(tradingBaseURL, "/"),
 		marketDataBaseURL: strings.TrimRight(dataBaseURL, "/"),
 		httpClient:        &client,
-		now:               now,
-		toolsets:          active,
+		tradingClient: alpaca.NewClient(alpaca.ClientOpts{
+			APIKey: config.APIKey, APISecret: config.SecretKey,
+			BaseURL: strings.TrimRight(tradingBaseURL, "/"), HTTPClient: &client, RetryLimit: 1,
+		}),
+		marketDataClient: marketdata.NewClient(marketdata.ClientOpts{
+			APIKey: config.APIKey, APISecret: config.SecretKey,
+			BaseURL: strings.TrimRight(dataBaseURL, "/"), HTTPClient: &client, RetryLimit: 1,
+		}),
+		now:              now,
+		toolsets:         active,
+		assetFamilies:    families,
+		explicitToolsets: explicitToolsets,
+		profile:          profile,
 	}, nil
 }
 
 func (api *API) Register(server *mcp.Server) error {
-	for _, operation := range generatedOperations {
-		if !api.enabled(operation.Toolset) {
+	for _, operation := range toolOperations {
+		if !api.enabledTool(operation.ToolName, operation.Toolset) {
 			continue
 		}
-		tool, err := decodeTool(operation.ToolName)
+		tool, err := api.decodeTool(operation.ToolName)
 		if err != nil {
 			return err
 		}
 		op := operation
 		mcp.AddTool(server, tool, func(ctx context.Context, _ *mcp.CallToolRequest, input map[string]any) (*mcp.CallToolResult, any, error) {
-			result := api.execute(ctx, op, input, false)
-			return &mcp.CallToolResult{IsError: result.IsError}, envelope(op.ToolName, generatedToolRisks[op.ToolName], result.Payload), nil
+			result := api.Execute(ctx, op.ToolName, input)
+			return &mcp.CallToolResult{IsError: result.IsError}, envelope(op.ToolName, toolRisks[op.ToolName], result.Payload), nil
 		})
 	}
-	if err := api.registerMarketDataOverrides(server); err != nil {
-		return err
-	}
-	return api.registerOrderOverrides(server)
+	return nil
 }
 
 func (api *API) enabled(toolset string) bool {
-	return len(api.toolsets) == 0 || api.toolsets[toolset]
+	return api.toolsets[toolset]
+}
+
+func (api *API) enabledTool(name, toolset string) bool {
+	profileExtra := !api.explicitToolsets && api.profile == "crypto" && name == "get_market_movers"
+	if !api.enabled(toolset) && !profileExtra {
+		return false
+	}
+	if api.explicitToolsets {
+		return true
+	}
+	family := toolFamily(name, toolset)
+	return family == "" || api.assetFamilies[family]
 }
 
 func decodeTool(name string) (*mcp.Tool, error) {
-	raw, ok := generatedToolJSON[name]
+	raw, ok := toolCatalogJSON[name]
 	if !ok {
 		return nil, fmt.Errorf("missing generated tool %q", name)
 	}
@@ -136,7 +171,27 @@ func decodeTool(name string) (*mcp.Tool, error) {
 	return &tool, nil
 }
 
-func (api *API) execute(ctx context.Context, operation operation, input map[string]any, ambiguousTimeout bool) executionResult {
+func (api *API) decodeTool(name string) (*mcp.Tool, error) {
+	tool, err := decodeTool(name)
+	if err != nil || api.explicitToolsets || name != "get_market_movers" {
+		return tool, err
+	}
+	schema, ok := tool.InputSchema.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("tool %q has an invalid input schema", name)
+	}
+	properties, _ := schema["properties"].(map[string]any)
+	marketType, _ := properties["market_type"].(map[string]any)
+	switch api.profile {
+	case "stock", "options":
+		marketType["enum"] = []any{"stocks"}
+	case "crypto":
+		marketType["enum"] = []any{"crypto"}
+	}
+	return tool, nil
+}
+
+func (api *API) executeRaw(ctx context.Context, operation operation, input map[string]any, ambiguousTimeout bool) executionResult {
 	args := cloneMap(input)
 	path := operation.Path
 	query := make(url.Values)

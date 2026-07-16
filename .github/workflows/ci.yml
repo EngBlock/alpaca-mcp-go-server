@@ -13,23 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
           cache: true
-      - uses: astral-sh/setup-uv@v7
-      - name: Refresh Python compatibility contract
-        run: |
-          uv run --frozen --project modules/alpaca-mcp-server \
-            python scripts/export_python_contract.py \
-            testdata/compatibility/tools.json \
-            --manifest internal/alpacaapi/manifest.json
-      - name: Generate tools
-        run: go generate ./internal/alpacaapi
-      - name: Check generated files
-        run: git diff --exit-code -- testdata/compatibility internal/alpacaapi
+      - name: Format
+        run: test -z "$(gofmt -l .)"
       - name: Test
         run: go test ./...
       - name: Race test

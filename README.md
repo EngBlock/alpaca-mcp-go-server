@@ -1,17 +1,25 @@
 # Alpaca MCP Server for Go
 
-Go port of [Alpaca's MCP server](https://github.com/alpacahq/alpaca-mcp-server), built on the [official MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk). The Python implementation is retained as a submodule under `modules/alpaca-mcp-server` as the compatibility reference.
+A Go-native MCP server for Alpaca, built on the official
+[`alpaca-trade-api-go`](https://github.com/alpacahq/alpaca-trade-api-go) client and the
+[official MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk).
 
-The server exposes the same 69 MCP tools for account management, trading, watchlists, assets, and market data. Tool schemas are generated from the reference contract and Alpaca's bundled OpenAPI specifications. Historical market-data and order-placement tools remain hand-written because they add behavior beyond the raw API operations.
+The complete server exposes 69 tools for accounts, trading, watchlists, assets, stocks,
+crypto, options, corporate actions, news, fixed income, indices, and locates. The default
+profile is intentionally stock-focused so clients do not spend context tokens loading
+crypto and options schemas they are not using.
+
+The server uses the official Alpaca SDK wherever it can preserve tool behavior. Explicit,
+fail-closed HTTP routes preserve tools and parameters that the SDK does not yet support,
+including locates, index data, screeners, option exercise instructions, and cursor-based
+variants of several endpoints. See the [SDK coverage report](docs/sdk-coverage.md) for the
+backend, reason, conditional triggers, and SDK cancellation limitation for every tool.
 
 ## Build
 
 ```bash
-git submodule update --init
 go build ./cmd/alpaca-mcp-server
 ```
-
-The only direct non-standard-library dependency is `github.com/modelcontextprotocol/go-sdk`.
 
 ## Configuration
 
@@ -26,13 +34,50 @@ Optional environment variables:
 
 ```text
 ALPACA_PAPER_TRADE=true
+ALPACA_PROFILE=stock
 ALPACA_TOOLSETS=account,stock-data
 DATA_API_URL=https://data.alpaca.markets
 MCP_BEARER_TOKEN=at-least-32-characters-for-http-auth
 PORT=8000
 ```
 
-Paper trading is the default. Invalid `ALPACA_PAPER_TRADE` values are rejected rather than falling through to live trading.
+Paper trading is the default. Invalid `ALPACA_PAPER_TRADE` values are rejected rather than
+falling through to live trading.
+
+Copy `.env.example` when creating local configuration. The server does not load `.env`
+automatically; use your shell, process manager, or MCP client configuration to provide the
+variables.
+
+## Profiles
+
+Profiles control which schemas are advertised through MCP:
+
+| Profile | Intended use | Included asset families |
+| --- | --- | --- |
+| `stock` | Default stock trading and research | Stocks |
+| `crypto` | Crypto trading and market data | Crypto |
+| `options` | Options workflows plus underlying stock data | Stocks and options |
+| `all` | Complete 69-tool surface | Stocks, crypto, and options |
+
+Select a profile with either `--profile` or `ALPACA_PROFILE`:
+
+```bash
+alpaca-mcp-server --profile options
+ALPACA_PROFILE=all alpaca-mcp-server
+```
+
+`ALPACA_TOOLSETS` remains available for advanced custom surfaces. It is mutually exclusive
+with `ALPACA_PROFILE` and `--profile`.
+
+Available toolsets:
+
+```text
+account,trading,watchlists,assets,stock-data,crypto-data,options-data,
+corporate-actions,news,fixed-income-data,index-data,locates
+```
+
+Explicit toolsets retain their literal behavior. For example, `trading` includes stock,
+crypto, and option order tools; use profiles when asset-family filtering is desired.
 
 ## Run
 
@@ -57,25 +102,7 @@ ALPACA_API_KEY=... ALPACA_SECRET_KEY=... MCP_BEARER_TOKEN=... \
   --tls-cert /path/to/cert.pem --tls-key /path/to/key.pem
 ```
 
-The MCP endpoint is `/mcp`; the unauthenticated health endpoint is `/healthz`. Legacy SSE is intentionally omitted from this port's initial transport surface.
-
-## Regenerate Tools
-
-The generator reads the compatibility fixture, manifest, and OpenAPI specifications from the Python reference submodule:
-
-```bash
-go generate ./internal/alpacaapi
-```
-
-To refresh the reference contract after updating the submodule:
-
-```bash
-uv run --frozen --project modules/alpaca-mcp-server \
-  python scripts/export_python_contract.py \
-  testdata/compatibility/tools.json \
-  --manifest internal/alpacaapi/manifest.json
-go generate ./internal/alpacaapi
-```
+The MCP endpoint is `/mcp`; the unauthenticated health endpoint is `/healthz`.
 
 ## Test
 

@@ -14,6 +14,7 @@ import (
 
 type Config struct {
 	Transport   string
+	Profile     string
 	Host        string
 	Port        int
 	BearerToken string
@@ -41,6 +42,11 @@ func Parse(args []string, getenv func(string) string) (Config, error) {
 	flags.SetOutput(io.Discard)
 	var result Config
 	flags.StringVar(&result.Transport, "transport", "stdio", "stdio or streamable-http")
+	profileFromEnv := strings.TrimSpace(getenv("ALPACA_PROFILE"))
+	if profileFromEnv == "" {
+		profileFromEnv = mcpserver.DefaultProfile
+	}
+	flags.StringVar(&result.Profile, "profile", profileFromEnv, "stock, crypto, options, or all")
 	flags.StringVar(&result.Host, "host", "127.0.0.1", "HTTP bind host")
 	flags.IntVar(&result.Port, "port", port, "HTTP bind port")
 	flags.BoolVar(&result.Version, "version", false, "print version")
@@ -91,11 +97,27 @@ func Parse(args []string, getenv func(string) string) (Config, error) {
 	if result.Transport == "streamable-http" && !isLoopbackHost(result.Host) && result.TLSCert == "" {
 		return Config{}, errors.New("TLS is required when Streamable HTTP binds to a non-loopback host; provide --tls-cert and --tls-key")
 	}
+	toolsets := splitList(getenv("ALPACA_TOOLSETS"))
+	profileExplicit := strings.TrimSpace(getenv("ALPACA_PROFILE")) != ""
+	flags.Visit(func(flag *flag.Flag) {
+		if flag.Name == "profile" {
+			profileExplicit = true
+		}
+	})
+	if len(toolsets) > 0 && profileExplicit {
+		return Config{}, errors.New("ALPACA_PROFILE/--profile and ALPACA_TOOLSETS cannot be used together")
+	}
+	if len(toolsets) > 0 {
+		result.Profile = ""
+	} else if result.Profile != "stock" && result.Profile != "crypto" && result.Profile != "options" && result.Profile != "all" {
+		return Config{}, fmt.Errorf("unknown profile %q", result.Profile)
+	}
 	result.Server = mcpserver.Config{
 		APIKey:            apiKey,
 		SecretKey:         secretKey,
 		Paper:             paper,
-		Toolsets:          splitList(getenv("ALPACA_TOOLSETS")),
+		Profile:           result.Profile,
+		Toolsets:          toolsets,
 		MarketDataBaseURL: dataURL,
 	}
 	return result, nil

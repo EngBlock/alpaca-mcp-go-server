@@ -1,3 +1,0 @@
-[submodule "modules/alpaca-mcp-server"]
-	path = modules/alpaca-mcp-server
-	url = https://github.com/alpacahq/alpaca-mcp-server
