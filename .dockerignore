@@ -1,0 +1,7 @@
+.git
+.env
+.env.*
+!.env.example
+alpaca-mcp-server
+coverage.out
+modules/alpaca-mcp-server/.venv

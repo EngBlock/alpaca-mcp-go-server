@@ -1,0 +1,598 @@
+{
+  "operations": [
+    {
+      "description": "Retrieves and formats corporate action announcements.",
+      "name": "get_corporate_actions",
+      "operationId": "CorporateActions",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "corporate-actions"
+    },
+    {
+      "description": "Retrieves and formats historical price bars for cryptocurrencies with configurable timeframe and time range.",
+      "name": "get_crypto_bars",
+      "operationId": "CryptoBars",
+      "outputRisk": "api_structured",
+      "override": true,
+      "spec": "market-data",
+      "toolset": "crypto-data"
+    },
+    {
+      "description": "Returns the latest minute bar for one or more crypto symbols. The loc parameter is required \u2014 always set loc to \"us\".",
+      "name": "get_crypto_latest_bar",
+      "operationId": "CryptoLatestBars",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "crypto-data"
+    },
+    {
+      "description": "Returns the latest orderbook for one or more crypto symbols. The loc parameter is required \u2014 always set loc to \"us\". Note: the response includes the full order book depth and can be large.",
+      "name": "get_crypto_latest_orderbook",
+      "operationId": "CryptoLatestOrderbooks",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "crypto-data"
+    },
+    {
+      "description": "Returns the latest quote for one or more crypto symbols. The loc parameter is required \u2014 always set loc to \"us\".",
+      "name": "get_crypto_latest_quote",
+      "operationId": "CryptoLatestQuotes",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "crypto-data"
+    },
+    {
+      "description": "Returns the latest trade for one or more crypto symbols. The loc parameter is required \u2014 always set loc to \"us\".",
+      "name": "get_crypto_latest_trade",
+      "operationId": "CryptoLatestTrades",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "crypto-data"
+    },
+    {
+      "description": "Returns historical quote data for one or more crypto symbols.",
+      "name": "get_crypto_quotes",
+      "operationId": "CryptoQuotes",
+      "outputRisk": "api_structured",
+      "override": true,
+      "spec": "market-data",
+      "toolset": "crypto-data"
+    },
+    {
+      "description": "Returns a snapshot for one or more crypto symbols including latest trade, quote, minute bar, daily bar, and previous daily bar. The loc parameter is required \u2014 always set loc to \"us\".",
+      "name": "get_crypto_snapshot",
+      "operationId": "CryptoSnapshots",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "crypto-data"
+    },
+    {
+      "description": "Returns historical trade data for one or more crypto symbols.",
+      "name": "get_crypto_trades",
+      "operationId": "CryptoTrades",
+      "outputRisk": "api_structured",
+      "override": true,
+      "spec": "market-data",
+      "toolset": "crypto-data"
+    },
+    {
+      "description": "Returns the latest quotes for fixed income securities (bonds, treasuries). Provide a comma-separated list of ISINs (e.g. 'US912797SX61,US912810SK51'). Returns bid/ask prices, sizes, and yield-to-maturity for each security.",
+      "name": "get_fixed_income_latest_quotes",
+      "operationId": "FixedIncomeLatestQuotes",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "fixed-income-data"
+    },
+    {
+      "description": "Returns the latest values for market indices (e.g. SPX, VIX, DJI). Provide a comma-separated list of index symbols.",
+      "name": "get_index_latest_values",
+      "operationId": "IndexLatestValues",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "index-data"
+    },
+    {
+      "description": "Returns historical values for market indices over a time interval. Supports pagination, sorting, and date range filtering. Provide a comma-separated list of index symbols.",
+      "name": "get_index_values",
+      "operationId": "IndexValues",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "index-data"
+    },
+    {
+      "description": "Retrieves and formats market calendar for specified date range. WARNING: Always provide start and end dates (YYYY-MM-DD). Without date bounds the response contains the entire multi-year calendar and will be extremely large.",
+      "name": "get_calendar",
+      "operationId": "LegacyCalendar",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "assets"
+    },
+    {
+      "description": "Retrieves and formats current market status and next open/close times.",
+      "name": "get_clock",
+      "operationId": "LegacyClock",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "assets"
+    },
+    {
+      "description": "Screens the market for most active stocks by volume or trade count.",
+      "name": "get_most_active_stocks",
+      "operationId": "MostActives",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "stock-data"
+    },
+    {
+      "description": "Returns the top market movers (gainers and losers) based on real-time SIP data.",
+      "name": "get_market_movers",
+      "operationId": "Movers",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "stock-data"
+    },
+    {
+      "description": "Retrieves news articles for stocks and crypto. Filter by symbols, date range, and sort order. Returns headlines, summaries, URLs, and associated ticker symbols.",
+      "name": "get_news",
+      "operationId": "News",
+      "outputRisk": "external_text",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "news"
+    },
+    {
+      "description": "Retrieves option chain data for an underlying symbol, including latest trade, quote, implied volatility, and greeks for each contract. The response can be very large. Use the type (call/put), strike_price_gte/lte, expiration_date, and limit parameters to narrow results.",
+      "name": "get_option_chain",
+      "operationId": "OptionChain",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "options-data"
+    },
+    {
+      "description": "Retrieves and formats the latest quote for one or more option contracts including bid/ask prices, sizes, and exchange information.",
+      "name": "get_option_latest_quote",
+      "operationId": "OptionLatestQuotes",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "options-data"
+    },
+    {
+      "description": "Retrieves the latest trade for one or more option contracts.",
+      "name": "get_option_latest_trade",
+      "operationId": "OptionLatestTrades",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "options-data"
+    },
+    {
+      "description": "Retrieves the mapping of exchange codes to exchange names for option market data. Useful for interpreting exchange fields returned by other option data tools.",
+      "name": "get_option_exchange_codes",
+      "operationId": "OptionMetaExchanges",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "options-data"
+    },
+    {
+      "description": "Retrieves comprehensive snapshots of option contracts including latest trade, quote, implied volatility, and Greeks.",
+      "name": "get_option_snapshot",
+      "operationId": "OptionSnapshots",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "options-data"
+    },
+    {
+      "description": "Retrieves historical trade data for one or more option contracts.",
+      "name": "get_option_trades",
+      "operationId": "OptionTrades",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "options-data"
+    },
+    {
+      "description": "Retrieves and formats historical price bars for stocks with configurable timeframe and time range.",
+      "name": "get_stock_bars",
+      "operationId": "StockBars",
+      "outputRisk": "api_structured",
+      "override": true,
+      "spec": "market-data",
+      "toolset": "stock-data"
+    },
+    {
+      "description": "Get the latest minute bar for one or more stocks.",
+      "name": "get_stock_latest_bar",
+      "operationId": "StockLatestBars",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "stock-data"
+    },
+    {
+      "description": "Retrieves and formats the latest quote for one or more stocks.",
+      "name": "get_stock_latest_quote",
+      "operationId": "StockLatestQuotes",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "stock-data"
+    },
+    {
+      "description": "Get the latest trade for one or more stocks.",
+      "name": "get_stock_latest_trade",
+      "operationId": "StockLatestTrades",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "stock-data"
+    },
+    {
+      "description": "Retrieves and formats historical quote data (level 1 bid/ask) for stocks.",
+      "name": "get_stock_quotes",
+      "operationId": "StockQuotes",
+      "outputRisk": "api_structured",
+      "override": true,
+      "spec": "market-data",
+      "toolset": "stock-data"
+    },
+    {
+      "description": "Retrieves comprehensive snapshots of stock symbols including latest trade, quote, minute bar, daily bar, and previous daily bar.",
+      "name": "get_stock_snapshot",
+      "operationId": "StockSnapshots",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "stock-data"
+    },
+    {
+      "description": "Retrieves and formats historical trades for stocks.",
+      "name": "get_stock_trades",
+      "operationId": "StockTrades",
+      "outputRisk": "api_structured",
+      "override": true,
+      "spec": "market-data",
+      "toolset": "stock-data"
+    },
+    {
+      "description": "Add an asset by symbol to a specific watchlist.",
+      "name": "add_asset_to_watchlist_by_id",
+      "operationId": "addAssetToWatchlist",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "watchlists"
+    },
+    {
+      "description": "Creates a locate request for a short sale. Requires a symbol and quantity. Optionally set a limit price and all-or-none flag.",
+      "name": "create_locate",
+      "operationId": "createLocates",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "locates"
+    },
+    {
+      "description": "Closes all open positions by placing sell orders for each. If the market is closed, the sell orders will remain queued and execute at the next market open.",
+      "name": "close_all_positions",
+      "operationId": "deleteAllOpenPositions",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Cancel all open orders.",
+      "name": "cancel_all_orders",
+      "operationId": "deleteAllOrders",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Closes a specific position for a single symbol by placing a sell order. If the market is closed, the sell order will remain queued and execute at the next market open.",
+      "name": "close_position",
+      "operationId": "deleteOpenPosition",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Cancel a specific order by its ID.",
+      "name": "cancel_order_by_id",
+      "operationId": "deleteOrderByOrderID",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Delete a specific watchlist by its ID.",
+      "name": "delete_watchlist_by_id",
+      "operationId": "deleteWatchlistById",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "watchlists"
+    },
+    {
+      "description": "Retrieves a single option contract by symbol or contract ID.",
+      "name": "get_option_contract",
+      "operationId": "get-option-contract-symbol_or_id",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "assets"
+    },
+    {
+      "description": "Retrieves option contracts for underlying symbol(s).",
+      "name": "get_option_contracts",
+      "operationId": "get-options-contracts",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "assets"
+    },
+    {
+      "description": "Get all available assets with optional filtering. WARNING: The unfiltered response is very large (thousands of assets). Always narrow results with the status, asset_class, or exchange parameters. To look up a single asset, use get_asset instead.",
+      "name": "get_all_assets",
+      "operationId": "get-v2-assets",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "assets"
+    },
+    {
+      "description": "Retrieves and formats detailed information about a specific asset.",
+      "name": "get_asset",
+      "operationId": "get-v2-assets-symbol_or_asset_id",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "assets"
+    },
+    {
+      "description": "Retrieves corporate action announcements (dividends, mergers, splits, spinoffs). Use a narrow date range and filter by symbol when possible \u2014 broad queries can return very large responses.",
+      "name": "get_corporate_action_announcements",
+      "operationId": "get-v2-corporate_actions-announcements",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "assets"
+    },
+    {
+      "description": "Retrieves a single corporate action announcement by ID.",
+      "name": "get_corporate_action_announcement",
+      "operationId": "get-v2-corporate_actions-announcements-id",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "assets"
+    },
+    {
+      "description": "Retrieves and formats the current account information including balances and status.",
+      "name": "get_account_info",
+      "operationId": "getAccount",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "account"
+    },
+    {
+      "description": "Returns a list of account activities such as fills, dividends, and transfers.",
+      "name": "get_account_activities",
+      "operationId": "getAccountActivities",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "account"
+    },
+    {
+      "description": "Returns account activity entries for a specific type of activity.",
+      "name": "get_account_activities_by_type",
+      "operationId": "getAccountActivitiesByActivityType",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "account"
+    },
+    {
+      "description": "Retrieves the current account configuration settings, including trading restrictions, margin settings, PDT checks, and options trading level.",
+      "name": "get_account_config",
+      "operationId": "getAccountConfig",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "account"
+    },
+    {
+      "description": "Retrieves account portfolio history (equity and P/L) over a requested time window.",
+      "name": "get_portfolio_history",
+      "operationId": "getAccountPortfolioHistory",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "account"
+    },
+    {
+      "description": "Retrieves all current positions in the portfolio as JSON.",
+      "name": "get_all_positions",
+      "operationId": "getAllOpenPositions",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Retrieves and formats orders with the specified filters.",
+      "name": "get_orders",
+      "operationId": "getAllOrders",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Returns a single locate request by its ID.",
+      "name": "get_locate",
+      "operationId": "getLocate",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "locates"
+    },
+    {
+      "description": "Retrieves and formats details for a specific open position.",
+      "name": "get_open_position",
+      "operationId": "getOpenPosition",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Retrieves a single order specified by the client order ID. Note: if the order was replaced, this returns the original order (status \"replaced\") with a replaced_by field pointing to the new order ID.",
+      "name": "get_order_by_client_id",
+      "operationId": "getOrderByClientOrderId",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Retrieves a single order by its ID.",
+      "name": "get_order_by_id",
+      "operationId": "getOrderByOrderID",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Get a specific watchlist by its ID.",
+      "name": "get_watchlist_by_id",
+      "operationId": "getWatchlistById",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "watchlists"
+    },
+    {
+      "description": "Get all watchlists for the account.",
+      "name": "get_watchlists",
+      "operationId": "getWatchlists",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "watchlists"
+    },
+    {
+      "description": "Returns locate availability and pricing for one or more symbols. Provide a comma-separated list of symbols.",
+      "name": "get_locate_quotes",
+      "operationId": "listLocateQuotes",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "locates"
+    },
+    {
+      "description": "Returns locate requests for the account, filtered by status, symbol, or date range. Results are sorted by creation date descending.",
+      "name": "get_locates",
+      "operationId": "listLocates",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "locates"
+    },
+    {
+      "description": "Retrieves historical bar (OHLCV) data for one or more option contracts.",
+      "name": "get_option_bars",
+      "operationId": "optionBars",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "market-data",
+      "toolset": "options-data"
+    },
+    {
+      "description": "Submits a do-not-exercise instruction for a held option contract.",
+      "name": "do_not_exercise_options_position",
+      "operationId": "optionDoNotExercise",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Exercises a held option contract, converting it into the underlying asset.",
+      "name": "exercise_options_position",
+      "operationId": "optionExercise",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Updates one or more account configuration settings. Only the fields you provide will be changed; all others retain their current values.",
+      "name": "update_account_config",
+      "operationId": "patchAccountConfig",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "account"
+    },
+    {
+      "description": "Replaces an existing open order with updated parameters. At least one optional field must be provided.",
+      "name": "replace_order_by_id",
+      "operationId": "patchOrderByOrderId",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "trading"
+    },
+    {
+      "description": "Creates a new watchlist with specified symbols.",
+      "name": "create_watchlist",
+      "operationId": "postWatchlist",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "watchlists"
+    },
+    {
+      "description": "Remove an asset by symbol from a specific watchlist.",
+      "name": "remove_asset_from_watchlist_by_id",
+      "operationId": "removeAssetFromWatchlist",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "watchlists"
+    },
+    {
+      "description": "Update an existing watchlist. IMPORTANT: this replaces the entire watchlist. You must include the symbols parameter with the full list of desired symbols, otherwise all assets will be removed.",
+      "name": "update_watchlist_by_id",
+      "operationId": "updateWatchlistById",
+      "outputRisk": "api_structured",
+      "override": false,
+      "spec": "trading",
+      "toolset": "watchlists"
+    }
+  ]
+}

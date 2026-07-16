@@ -1,0 +1,10 @@
+/.idea/
+/.vscode/
+/.DS_Store
+/.env
+/.env.*
+!/.env.example
+/alpaca-mcp-server
+/bin/
+/coverage.out
+.env
